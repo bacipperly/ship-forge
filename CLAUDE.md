@@ -4,7 +4,9 @@ A random spaceship generator for Brett's 2D space game. Seeded, mirrored pixel-a
 
 It was split out of the Space Effects Lab (`../Effects Explorer/space-effects-lab`, where `effects/ship-forge.html` is the original copy). The two copies are now separate; changes here don't flow back to the lab.
 
-Published as a private claude.ai artifact: https://claude.ai/artifact/B3uZedXHFvy1Qk5FXFhCqw
+Public on GitHub: https://github.com/bacipperly/ship-forge. GitHub Pages serves `main` at https://bacipperly.github.io/ship-forge/, so pushing to `main` updates the live site. Commits use the GitHub noreply email, which keeps the personal address out of the public history.
+
+Also published as a private claude.ai artifact: https://claude.ai/artifact/B3uZedXHFvy1Qk5FXFhCqw
 To republish it from Claude Code, use the Artifact tool with `file_path` = `index.html` and pass `lib/explorer-hook.js` and `lib/effect.css` in `files` whenever they change.
 
 ## Run it
