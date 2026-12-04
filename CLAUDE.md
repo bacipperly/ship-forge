@@ -34,6 +34,8 @@ docs/pixel-render-handoff.md  How to reproduce the pixel style as a full-screen 
 
 1. **Generate.** `genShip(seed, type)` builds a 15×15 mirrored grid with an rng (mulberry32) seeded from the Seed slider. It keeps only cells connected to the spine. Thickness grows with distance from the edge, plus a bump on the spine. One cell becomes the cockpit (kind 1) and the rear cells become nozzles (kind 2). `genSaucer` builds a lathe profile instead: dome rows, rim (alternate segments are portholes), underside.
    - **Seed + Type fully determine the ship.** With Type "any", the seed also picks the type.
+   - **Randomize ship** rolls everything about the ship: seed, type, pattern, plume, the four colours, thickness, pattern scale and the thruster sliders. It never touches style, background, view or print controls.
+   - Defaults: pixel style, spin 0%, tilt 80°, banking 30%. Double-click resets tilt to 80°.
 2. **Mesh.** `buildMesh` turns each cell into a box (voxel hull), or each lathe row into an N-sided prism. Each vertex has 10 floats: position, normal, local position (used for decals) and kind.
 3. **Pass 1 (FS1).** Renders the ship into an offscreen RGBA8 buffer. The channels are:
    - R = diffuse light
@@ -44,7 +46,10 @@ docs/pixel-render-handoff.md  How to reproduce the pixel style as a full-screen 
    Decals (`pat()`) are computed in local ship space, so they stick to the hull. 16 patterns. Flames are static and scaled by ship length (`SL`) from the tail (`TZ`).
 4. **Pass 2 (FS2).** Full-screen styling.
    - `samp(p)` reads the buffer, works out the base colour from the colour pickers and kind, draws the background and adds the plumes.
-   - Each engine is projected in JS to a screen position, a backward direction and a length (`E0..2`, `D0..2`). `plume()` draws one of 8 styles: jet, helix, rings, sparkles, waves, needles, goo, furnace.
+   - Each engine is projected in JS to a screen position, a backward direction and a length (`E0..2`, `D0..2`). `plume()` draws one of 21 styles (`PM`): jet, helix, rings, sparkles, waves, needles, goo, furnace, then the wacky ones in `wacky()`: bubbles, morse, hiccup, eels, tractor beam, lightning, confetti, comic puffs, glyphs, spirograph, void, rainbow, pixel snake.
+   - `plume()` returns brightness, haze halo and darkness. Darkness (`gDk`) is only used by void: it blacks out the background and the hull behind the plume.
+   - Plumes can colour themselves with `tint()` (confetti, glyphs, rainbow, hiccup smoke). `samp` turns that into `gEC`, which the style branches use instead of `ENG` for plume colour.
+   - Morse reads the seed through the `SD` uniform, so each ship taps out its own word.
    - A plume is hidden where the hull is in front of it, by comparing B with the engine depth.
    - Heat haze offsets the buffer and background lookups near the plume.
    - The style branches (`ST`) all use `samp`, `comp`, `emit` and `edge`.
